@@ -3,22 +3,35 @@
   const $ = (id) => document.getElementById(id);
   const API = "https://openaccess-api.clevelandart.org/api/artworks/";
 
+  const PAGE = 36;
   const ROOMS = [
+    { id: "all", fa: "همهٔ مجموعه", en: "Whole collection" },
+    { id: "paint", q: "painting", fa: "نقاشی", en: "Painting" },
     { id: "imp", q: "impressionism", fa: "امپرسیونیسم", en: "Impressionism" },
-    { id: "jp", department: "Japanese Art", fa: "هنر ژاپن", en: "Japanese art" },
-    { id: "eu", department: "European Painting and Sculpture", fa: "نقاشی اروپا", en: "European painting" },
+    { id: "eu", department: "European Painting and Sculpture", fa: "اروپا", en: "Europe" },
+    { id: "mod", department: "Modern European Painting and Sculpture", fa: "مدرن اروپا", en: "Modern Europe" },
+    { id: "med", department: "Medieval Art", fa: "قرون وسطی", en: "Medieval" },
+    { id: "jp", department: "Japanese Art", fa: "ژاپن", en: "Japan" },
+    { id: "cn", department: "Chinese Art", fa: "چین", en: "China" },
+    { id: "kr", department: "Korean Art", fa: "کره", en: "Korea" },
+    { id: "in", department: "Indian and Southeast Asian Art", fa: "هند و جنوب‌شرق آسیا", en: "South & SE Asia" },
+    { id: "is", department: "Islamic Art", fa: "اسلامی", en: "Islamic" },
+    { id: "eg", department: "Egyptian and Ancient Near Eastern Art", fa: "مصر و خاور باستان", en: "Egypt & Near East" },
     { id: "anc", department: "Greek and Roman Art", fa: "یونان و روم", en: "Greek & Roman" },
-    { id: "asia", department: "Chinese Art", fa: "هنر چین", en: "Chinese art" },
-    { id: "am", department: "American Painting and Sculpture", fa: "آمریکا", en: "American" },
-    { id: "af", department: "African Art", fa: "آفریقا", en: "African art" },
-    { id: "is", department: "Islamic Art", fa: "هنر اسلامی", en: "Islamic art" },
-    { id: "draw", q: "drawing", fa: "طرح", en: "Drawings" },
+    { id: "af", department: "African Art", fa: "آفریقا", en: "Africa" },
+    { id: "am", department: "Art of the Americas", fa: "آمریکا", en: "Americas" },
+    { id: "us", department: "American Painting and Sculpture", fa: "نقاشی آمریکا", en: "American painting" },
+    { id: "print", department: "Prints", fa: "چاپ", en: "Prints" },
+    { id: "draw", department: "Drawings", fa: "طرح", en: "Drawings" },
+    { id: "photo", department: "Photography", fa: "عکاسی", en: "Photography" },
+    { id: "tex", department: "Textiles", fa: "پارچه", en: "Textiles" },
+    { id: "dec", department: "Decorative Art and Design", fa: "هنر تزئینی", en: "Decorative" },
   ];
 
   const state = {
     lang: localStorage.getItem("lumen-lang") || "fa",
     q: "",
-    room: "imp",
+    room: "all",
     skip: 0,
     total: 0,
     works: [],
@@ -62,10 +75,17 @@
     if (local) return `/img?u=${encodeURIComponent(url)}`;
     return url;
   }
+  function isRaster(url) {
+    return !!url && !/\.tiff?($|\?)/i.test(url);
+  }
   function pickImg(a, size) {
     const im = a.images || {};
-    if (size === "full") return (im.full && im.full.url) || (im.print && im.print.url) || (im.web && im.web.url) || "";
-    return (im.web && im.web.url) || (im.print && im.print.url) || "";
+    const order = size === "full" ? ["print", "web", "full"] : ["web", "print", "full"];
+    for (const key of order) {
+      const url = im[key] && im[key].url;
+      if (isRaster(url)) return url;
+    }
+    return "";
   }
   function artistOf(a) {
     const c = (a.creators || []).find((x) => x.role === "artist") || (a.creators || [])[0];
@@ -86,7 +106,7 @@
     const room = ROOMS.find((r) => r.id === state.room) || ROOMS[0];
     const params = new URLSearchParams({
       has_image: "1",
-      limit: "24",
+      limit: String(PAGE),
       skip: String(pageSkip || 0),
     });
     const q = state.q.trim() || room.q || "";
@@ -118,7 +138,8 @@
         </button>`;
       })
       .join("");
-    $("more").hidden = state.skip + 24 >= state.total;
+    $("more").hidden = state.skip + PAGE >= state.total;
+    $("more").textContent = `${t("more")} · ${state.works.length} / ${state.total}`;
   }
 
   function setHero(a) {
@@ -282,7 +303,7 @@
     applyI18n();
     bind();
     try {
-      await loadRoom("imp", true);
+      await loadRoom("all", true);
       $("loader").classList.add("off");
     } catch (err) {
       $("load-sub").textContent = String(err.message || err);
