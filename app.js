@@ -171,10 +171,10 @@
     applyZoom();
   }
   function applyZoom() {
-    const img = $("v-img");
-    if (!img) return;
+    const pan = $("v-pan");
+    if (!pan) return;
     const z = state.zoom;
-    img.style.transform = `translate(${z.x}px, ${z.y}px) scale(${z.s})`;
+    pan.style.transform = `translate(${z.x}px, ${z.y}px) scale(${z.s})`;
   }
 
   function openViewer(i) {
@@ -185,7 +185,17 @@
     document.body.style.overflow = "hidden";
     renderSheet();
     resetZoom();
-    $("v-img").src = proxy(pickImg(a, "full") || pickImg(a, "web"));
+    const img = $("v-img");
+    const web = proxy(pickImg(a, "web"));
+    const hi = proxy(pickImg(a, "full"));
+    img.src = web || hi || "";
+    if (hi && web && hi !== web) {
+      const pre = new Image();
+      pre.onload = () => {
+        if (state.works[state.index] === a) img.src = hi;
+      };
+      pre.src = hi;
+    }
   }
   function closeViewer() {
     $("viewer").hidden = true;

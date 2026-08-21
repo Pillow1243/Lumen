@@ -155,13 +155,18 @@ img { max-width: 100%; display: block; }
   background: #070504;
 }
 .stage:active { cursor: grabbing; }
+.v-pan {
+  transform-origin: center center;
+  will-change: transform;
+}
 #v-img {
-  max-width: 92%;
-  max-height: 92%;
+  display: block;
+  max-width: min(92vw, 1400px);
+  max-height: 86vh;
   width: auto;
   height: auto;
   object-fit: contain;
-  transform-origin: center center;
+  background: #1a1510;
   user-select: none;
   pointer-events: none;
 }
