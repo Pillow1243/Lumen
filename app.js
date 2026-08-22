@@ -177,12 +177,66 @@
     pan.style.transform = `translate(${z.x}px, ${z.y}px) scale(${z.s})`;
   }
 
+  const layers = [];
+  let ignorePop = 0;
+  function pushLayer(id) {
+    if (layers[layers.length - 1] === id) return;
+    layers.push(id);
+    try { history.pushState({ layer: id }, ""); } catch (_) {}
+  }
+  function dropLayer(id, fromPop) {
+    const i = layers.lastIndexOf(id);
+    if (i >= 0) layers.splice(i, 1);
+    if (!fromPop) {
+      try {
+        if (history.state && history.state.layer === id) {
+          ignorePop += 1;
+          history.back();
+        }
+      } catch (_) {}
+    }
+  }
+  function consumeBack() {
+    const id = layers[layers.length - 1];
+    if (!id) return false;
+    if (id === "viewer") closeViewer(true);
+    else if (id === "about") closeAbout(true);
+    else dropLayer(id, true);
+    return true;
+  }
+  function bindBack() {
+    try { history.scrollRestoration = "manual"; } catch (_) {}
+    addEventListener("popstate", () => {
+      if (ignorePop) { ignorePop -= 1; return; }
+      consumeBack();
+    });
+    document.addEventListener("backbutton", (e) => {
+      if (consumeBack()) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+    addEventListener("keydown", (e) => {
+      if (e.keyCode === 4 && consumeBack()) e.preventDefault();
+    });
+    window.AndroidBack = consumeBack;
+    window.onBackPressed = consumeBack;
+    try {
+      if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.App) {
+        Capacitor.Plugins.App.addListener("backButton", () => {
+          if (!consumeBack() && Capacitor.Plugins.App.exitApp) Capacitor.Plugins.App.exitApp();
+        });
+      }
+    } catch (_) {}
+  }
   function openViewer(i) {
     state.index = i;
     const a = state.works[i];
     if (!a) return;
+    const was = !$("viewer").hidden;
     $("viewer").hidden = false;
     document.body.style.overflow = "hidden";
+    if (!was) pushLayer("viewer");
     renderSheet();
     resetZoom();
     const img = $("v-img");
@@ -197,9 +251,22 @@
       pre.src = hi;
     }
   }
-  function closeViewer() {
+  function closeViewer(fromPop) {
+    const was = !$("viewer").hidden;
     $("viewer").hidden = true;
     document.body.style.overflow = "";
+    if (was) dropLayer("viewer", fromPop);
+  }
+  function openAbout() {
+    const el = $("about");
+    if (el.hidden) pushLayer("about");
+    el.hidden = false;
+  }
+  function closeAbout(fromPop) {
+    const el = $("about");
+    const was = el && !el.hidden;
+    if (el) el.hidden = true;
+    if (was) dropLayer("about", fromPop);
   }
 
   async function loadRoom(id, reset) {
@@ -252,6 +319,7 @@
   }
 
   function bind() {
+    bindBack();
     document.querySelectorAll("[data-lang]").forEach((b) => {
       b.addEventListener("click", () => setLang(b.dataset.lang));
     });
