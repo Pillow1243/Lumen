@@ -28,7 +28,7 @@ img { max-width: 100%; display: block; }
   display: flex; align-items: center; gap: 10px;
   background: none; border: 0; color: inherit; text-align: start;
 }
-.brand img { border-radius: 8px; }
+.brand img { border-radius: 999px; }
 .word {
   font-family: var(--serif);
   letter-spacing: 0.28em;
@@ -215,7 +215,7 @@ img { max-width: 100%; display: block; }
   padding: 28px 24px 20px;
   text-align: center;
 }
-.about-card img { margin: 0 auto 12px; border-radius: 12px; }
+.about-card img { margin: 0 auto 12px; border-radius: 999px; }
 .about-card h3 { margin: 8px 0; }
 .about-body { font-size: 14px; line-height: 1.85; color: color-mix(in srgb, var(--cream) 82%, var(--muted)); }
 .about-maker { color: var(--gold); margin: 14px 0; font-weight: 700; }
@@ -233,7 +233,7 @@ img { max-width: 100%; display: block; }
   transition: opacity 0.5s ease, visibility 0.5s;
 }
 #loader.off { opacity: 0; visibility: hidden; pointer-events: none; }
-#loader img { border-radius: 14px; }
+#loader img { border-radius: 999px; }
 .load-sub { color: var(--muted); font-size: 13px; }
 
 @media (max-width: 720px) {
