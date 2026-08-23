@@ -242,4 +242,19 @@ img { max-width: 100%; display: block; }
   .hero { height: 62vh; }
   .v-btn.nav { display: none; }
   .sheet { max-height: 38vh; }
+  .grid { columns: 2 140px; }
+}
+@media (min-width: 768px) {
+  .top { padding: 16px 6vw; }
+  .hero { height: min(72vh, 780px); }
+  .grid { columns: 3 220px; }
+  .wrap { padding: 32px 6vw 96px; }
+  .sheet { width: min(420px, 40vw); }
+}
+@media (min-width: 1100px) {
+  .grid { columns: 4 240px; }
+  .hero-copy { inset-inline: 8vw; }
+}
+@media (min-width: 1400px) {
+  .grid { columns: 5 240px; }
 }
